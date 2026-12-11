@@ -17,17 +17,17 @@ Dosyalar: `index.html`, `app.js`, `core.js`, `style.css` (dördü aynı klasörd
 
 ### 1. Siteyi GitHub Pages'te yayınla (ücretsiz)
 
-1. github.com'da **New repository** aç. Adı: `spotify-youtube`, **Public** seç, oluştur.
-2. **Add file → Upload files** ile 4 dosyayı (`index.html`, `app.js`, `core.js`, `style.css`) yükle, **Commit changes**'e bas.
-3. Repo'da **Settings → Pages**: *Source* = **Deploy from a branch**, *Branch* = **main**, klasör **/(root)**, **Save**.
-4. 1-2 dakika bekle. Siten: `https://KULLANICI-ADIN.github.io/spotify-youtube/`
-5. Siteyi aç, **⚙️ Ayarlar**'ı aç. Orada yazan *Redirect URI* ve *JavaScript origin* değerlerini aşağıda kullanacaksın.
+Dosyalar zaten `github.com/Mefumetto07/spotify-youtube` reposunda. Repo şimdilik gizli; ücretsiz GitHub'da Pages için herkese açık olması gerekiyor.
+
+1. Repoda **Settings → General**, en altta **Danger Zone → Change visibility → Make public**.
+2. **Settings → Pages**: *Source* = **Deploy from a branch**, *Branch* = **main**, klasör **/(root)**, **Save**.
+3. 1-2 dakika bekle. Siten: `https://mefumetto07.github.io/spotify-youtube/`
 
 ### 2. Spotify Client ID al
 
 1. developer.spotify.com/dashboard adresine Spotify hesabınla gir.
 2. **Create app**'e bas. Ad ve açıklama yaz (ör. "Listemi YouTube'a aktar").
-3. **Redirect URIs** kutusuna sitedeki *Redirect URI*'yi aynen yapıştır (ör. `https://KULLANICI-ADIN.github.io/spotify-youtube/`) ve **Add**'e bas.
+3. **Redirect URIs** kutusuna sitedeki *Redirect URI*'yi aynen yapıştır (ör. `https://mefumetto07.github.io/spotify-youtube/`) ve **Add**'e bas.
 4. "Which API/SDKs" kısmında **Web API**'yi işaretle, şartları okuyup kaydet.
 5. Uygulamanın **Settings** sayfasından **Client ID**'yi kopyala.
 6. **User Management** sekmesine kendi adını ve Spotify e-postanı ekle.
@@ -38,7 +38,7 @@ Dosyalar: `index.html`, `app.js`, `core.js`, `style.css` (dördü aynı klasörd
 2. **APIs & Services → Library**'de **YouTube Data API v3**'ü bul, **Enable**'a bas.
 3. **Google Auth Platform** (OAuth consent screen) → **Get started**: uygulama adı, e-postan, *Audience* = **External**, kaydet.
 4. **Audience → Test users**'a kendi Gmail adresini ekle.
-5. **Clients → Create client**: tür **Web application**. **Authorized JavaScript origins**'e sitedeki *JavaScript origin*'i yaz (ör. `https://KULLANICI-ADIN.github.io`, sonunda / olmadan). **Create**.
+5. **Clients → Create client**: tür **Web application**. **Authorized JavaScript origins**'e sitedeki *JavaScript origin*'i yaz (ör. `https://mefumetto07.github.io`, sonunda / olmadan). **Create**.
 6. Çıkan **Client ID**'yi kopyala.
 
 ### 4. Kullan

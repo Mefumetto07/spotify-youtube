@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spotify → YouTube Aktarıcı</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header>
+    <h1>Spotify → YouTube</h1>
+    <p class="sub">Spotify çalma listeni YouTube'da yeni bir listeye kopyalar.</p>
+  </header>
+
+  <main>
+    <div id="notice" class="notice hidden" role="status"></div>
+
+    <details id="settings" class="card">
+      <summary>⚙️ Ayarlar (ilk kullanımda doldur)</summary>
+      <p class="hint">Bu bilgiler yalnızca bu tarayıcıda saklanır.</p>
+      <label>Spotify Client ID
+        <input id="spotifyClientId" autocomplete="off" spellcheck="false" placeholder="ör. 3f2a...">
+      </label>
+      <label>Google Client ID
+        <input id="googleClientId" autocomplete="off" spellcheck="false" placeholder="ör. 1234-abc.apps.googleusercontent.com">
+      </label>
+      <button id="saveSettings">Kaydet</button>
+      <div class="copybox">
+        <div>Spotify'a yazacağın <b>Redirect URI</b>:</div>
+        <code id="redirectUri"></code>
+        <div>Google'a yazacağın <b>Authorized JavaScript origin</b>:</div>
+        <code id="jsOrigin"></code>
+      </div>
+    </details>
+
+    <section class="card">
+      <h2>1. Şarkıları getir</h2>
+      <div id="spotifyOut">
+        <button id="spotifyLogin" class="spotify">Spotify ile giriş yap</button>
+      </div>
+      <div id="spotifyIn" class="hidden">
+        <p class="hint">Spotify'a bağlısın. <a href="#" id="spotifyLogout">Çıkış</a></p>
+        <label>Listelerin
+          <select id="playlistSelect"><option value="">Yükleniyor…</option></select>
+        </label>
+        <label>ya da liste linkini yapıştır
+          <input id="playlistLink" placeholder="https://open.spotify.com/playlist/...">
+        </label>
+        <button id="loadPlaylist">Şarkıları getir</button>
+      </div>
+
+      <details class="alt">
+        <summary>Spotify girişi olmadan: listeyi elle yapıştır veya CSV yükle</summary>
+        <label>Liste adı
+          <input id="manualName" placeholder="Benim listem">
+        </label>
+        <label>Her satıra bir şarkı: <i>Sanatçı - Şarkı</i>
+          <textarea id="manualText" rows="6" placeholder="Tarkan - Şımarık&#10;Queen - Bohemian Rhapsody"></textarea>
+        </label>
+        <label>veya CSV dosyası (ör. Exportify'dan)
+          <input type="file" id="csvFile" accept=".csv,text/csv">
+        </label>
+        <button id="loadManual">Bu listeyi kullan</button>
+      </details>
+    </section>
+
+    <section id="jobCard" class="card hidden">
+      <h2>2. YouTube'a aktar</h2>
+      <p><b id="jobName"></b> · <span id="jobCount"></span></p>
+      <div id="googleOut">
+        <button id="googleLogin" class="google">Google (YouTube) ile giriş yap</button>
+      </div>
+      <div id="googleIn" class="hidden">
+        <label>YouTube'daki yeni listenin adı
+          <input id="ytName">
+        </label>
+        <label>Gizlilik
+          <select id="ytPrivacy">
+            <option value="private">Gizli (sadece sen)</option>
+            <option value="unlisted">Liste dışı (linki olan görür)</option>
+            <option value="public">Herkese açık</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="startBtn" class="primary">Aktarmayı başlat</button>
+          <button id="stopBtn" class="hidden">Durdur</button>
+        </div>
+      </div>
+      <p id="quotaInfo" class="hint"></p>
+      <div class="progress"><div id="bar"></div></div>
+      <p id="progressText" class="hint"></p>
+      <p id="ytLink"></p>
+      <div class="row small">
+        <button id="filterAll" class="chip on">Hepsi</button>
+        <button id="filterBad" class="chip">Bulunamayanlar</button>
+        <button id="resetJob" class="chip danger">Bu aktarımı sıfırla</button>
+      </div>
+      <ol id="trackList"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>Kişisel kullanım için. Şarkılar YouTube aramasıyla eşleştirilir, bazen yanlış video seçilebilir.</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -3,7 +3,9 @@
 Spotify çalma listeni okuyup her şarkıyı YouTube'da arar ve YouTube hesabında yeni bir listeye ekler.
 Sunucu yok; site tamamen tarayıcıda çalışır. Telefonda da açılır.
 
-Dosyalar: `index.html`, `app.js`, `core.js`, `style.css` (dördü aynı klasörde olmalı).
+Dosyalar: `index.html`, `app.js`, `core.js`, `config.js`, `style.css` (hepsi aynı klasörde olmalı).
+
+Site ilk açılışta kurulum ekranını gösterir ve aşağıdaki 2. ve 3. adımları linkler ve Kopyala butonlarıyla tek tek anlatır. İki anahtarı `config.js` dosyasına yazarsan kurulum ekranı hiç çıkmaz.
 
 ## Bilmen gerekenler
 
@@ -43,9 +45,8 @@ Dosyalar zaten `github.com/Mefumetto07/spotify-youtube` reposunda. Repo şimdili
 
 ### 4. Kullan
 
-1. Sitede **⚙️ Ayarlar**'a iki Client ID'yi yapıştır, **Kaydet**.
-2. **Spotify ile giriş yap** → listeni seç → **Şarkıları getir**.
-3. **Google (YouTube) ile giriş yap**. "Google bu uygulamayı doğrulamadı" uyarısı çıkarsa bu normal, çünkü uygulama senin: **Gelişmiş → devam et** de.
-4. Liste adını ve gizliliği seç, **Aktarmayı başlat**.
+1. Siteyi aç, iki anahtarı yapıştırıp **Kaydet ve başla**'ya bas (sadece ilk sefer).
+2. **Spotify ile giriş yap**, listeni seç.
+3. **YouTube'a aktar**'a bas. Google girişi açılır; "Google bu uygulamayı doğrulamadı" uyarısı çıkarsa normal, **Gelişmiş → devam et** de.
 
 Telefonda siteyi açıp tarayıcı menüsünden **Ana ekrana ekle** dersen uygulama gibi açılır.

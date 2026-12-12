@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spotify → YouTube Aktarıcı</title>
+  <title>Spotify → YouTube</title>
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="style.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -11,100 +11,110 @@
 <body>
   <header>
     <h1>Spotify → YouTube</h1>
-    <p class="sub">Spotify çalma listeni YouTube'da yeni bir listeye kopyalar.</p>
+    <p id="stepLabel" class="step"></p>
   </header>
 
   <main>
     <div id="notice" class="notice hidden" role="status"></div>
 
-    <details id="settings" class="card">
-      <summary>⚙️ Ayarlar (ilk kullanımda doldur)</summary>
-      <p class="hint">Bu bilgiler yalnızca bu tarayıcıda saklanır.</p>
-      <label>Spotify Client ID
-        <input id="spotifyClientId" autocomplete="off" spellcheck="false" placeholder="ör. 3f2a...">
-      </label>
-      <label>Google Client ID
-        <input id="googleClientId" autocomplete="off" spellcheck="false" placeholder="ör. 1234-abc.apps.googleusercontent.com">
-      </label>
-      <button id="saveSettings">Kaydet</button>
-      <div class="copybox">
-        <div>Spotify'a yazacağın <b>Redirect URI</b>:</div>
-        <code id="redirectUri"></code>
-        <div>Google'a yazacağın <b>Authorized JavaScript origin</b>:</div>
-        <code id="jsOrigin"></code>
-      </div>
-    </details>
+    <!-- KURULUM: sadece ilk seferde -->
+    <section id="scrSetup" class="screen hidden">
+      <h2>İlk kurulum (bir kere yapılır)</h2>
+      <p class="hint">Spotify ve YouTube, bu siteye izin vermek için iki anahtar (Client ID) istiyor. Adımları sırayla yap.</p>
 
-    <section class="card">
-      <h2>1. Şarkıları getir</h2>
-      <div id="spotifyOut">
-        <button id="spotifyLogin" class="spotify">Spotify ile giriş yap</button>
-      </div>
-      <div id="spotifyIn" class="hidden">
-        <p class="hint">Spotify'a bağlısın. <a href="#" id="spotifyLogout">Çıkış</a></p>
-        <label>Listelerin
-          <select id="playlistSelect"><option value="">Yükleniyor…</option></select>
-        </label>
-        <label>ya da liste linkini yapıştır
-          <input id="playlistLink" placeholder="https://open.spotify.com/playlist/...">
-        </label>
-        <button id="loadPlaylist">Şarkıları getir</button>
+      <div class="box">
+        <h3>A. Spotify anahtarı</h3>
+        <ol>
+          <li><a class="btn" target="_blank" rel="noopener" href="https://developer.spotify.com/dashboard">Spotify Dashboard'u aç</a> ve <b>Create app</b>'e bas.</li>
+          <li>İsim olarak ne istersen yaz. <b>Redirect URI</b> kutusuna şunu yapıştır:
+            <div class="copy"><code id="redirectUri"></code><button data-copy="redirectUri">Kopyala</button></div>
+          </li>
+          <li><b>Web API</b>'yi işaretle ve kaydet.</li>
+          <li>Açılan sayfadaki <b>Client ID</b>'yi kopyala, buraya yapıştır:
+            <input id="spotifyClientId" autocomplete="off" spellcheck="false" placeholder="Spotify Client ID">
+          </li>
+        </ol>
+        <p class="hint">Not: Spotify bunun için Premium hesap istiyor.</p>
       </div>
 
-      <details class="alt">
-        <summary>Spotify girişi olmadan: listeyi elle yapıştır veya CSV yükle</summary>
-        <label>Liste adı
-          <input id="manualName" placeholder="Benim listem">
-        </label>
-        <label>Her satıra bir şarkı: <i>Sanatçı - Şarkı</i>
-          <textarea id="manualText" rows="6" placeholder="Tarkan - Şımarık&#10;Queen - Bohemian Rhapsody"></textarea>
-        </label>
-        <label>veya CSV dosyası (ör. Exportify'dan)
-          <input type="file" id="csvFile" accept=".csv,text/csv">
-        </label>
-        <button id="loadManual">Bu listeyi kullan</button>
-      </details>
+      <div class="box">
+        <h3>B. YouTube (Google) anahtarı</h3>
+        <ol>
+          <li><a class="btn" target="_blank" rel="noopener" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com">YouTube API sayfasını aç</a>. Proje isterse oluştur, sonra <b>Enable</b>'a bas.</li>
+          <li><a class="btn" target="_blank" rel="noopener" href="https://console.cloud.google.com/auth/overview">İzin ekranını aç</a>. <b>Get started</b> de, isim ve e-postanı yaz, <b>External</b> seç. Sonra <b>Audience → Test users</b>'a kendi Gmail adresini ekle.</li>
+          <li><a class="btn" target="_blank" rel="noopener" href="https://console.cloud.google.com/auth/clients">Client oluştur</a>. Tür: <b>Web application</b>. <b>Authorized JavaScript origins</b> kısmına şunu yapıştır:
+            <div class="copy"><code id="jsOrigin"></code><button data-copy="jsOrigin">Kopyala</button></div>
+          </li>
+          <li><b>Create</b>'e bas, çıkan <b>Client ID</b>'yi buraya yapıştır:
+            <input id="googleClientId" autocomplete="off" spellcheck="false" placeholder="....apps.googleusercontent.com">
+          </li>
+        </ol>
+      </div>
+
+      <button id="saveSettings" class="big primary">Kaydet ve başla</button>
     </section>
 
-    <section id="jobCard" class="card hidden">
-      <h2>2. YouTube'a aktar</h2>
-      <p><b id="jobName"></b> · <span id="jobCount"></span></p>
-      <div id="googleOut">
-        <button id="googleLogin" class="google">Google (YouTube) ile giriş yap</button>
-      </div>
-      <div id="googleIn" class="hidden">
-        <label>YouTube'daki yeni listenin adı
-          <input id="ytName">
+    <!-- 1: Spotify'a bağlan -->
+    <section id="scrSpotify" class="screen hidden">
+      <h2>Spotify'a bağlan</h2>
+      <p>Listelerini görmek için Spotify hesabınla giriş yap.</p>
+      <button id="spotifyLogin" class="big spotify">Spotify ile giriş yap</button>
+      <p class="small"><a href="#" id="goManual">Spotify'a girmeden, şarkıları elle yazmak istiyorum</a></p>
+    </section>
+
+    <!-- 2: Liste seç -->
+    <section id="scrPick" class="screen hidden">
+      <h2>Hangi listeyi aktaralım?</h2>
+      <div id="playlists" class="list"></div>
+      <details id="otherWays" class="alt">
+        <summary>Listem burada yok</summary>
+        <label>Spotify liste linkini yapıştır
+          <input id="playlistLink" placeholder="https://open.spotify.com/playlist/...">
         </label>
-        <label>Gizlilik
+        <button id="loadLink">Bu listeyi al</button>
+        <label>ya da şarkıları yaz (her satıra <i>Sanatçı - Şarkı</i>)
+          <textarea id="manualText" rows="6" placeholder="Tarkan - Şımarık&#10;Queen - Bohemian Rhapsody"></textarea>
+        </label>
+        <button id="loadManual">Bu şarkıları kullan</button>
+      </details>
+      <p class="small"><a href="#" id="spotifyLogout">Spotify'dan çık</a></p>
+    </section>
+
+    <!-- 3: Aktar -->
+    <section id="scrTransfer" class="screen hidden">
+      <h2 id="jobName"></h2>
+      <p id="jobCount" class="hint"></p>
+      <button id="startBtn" class="big primary">YouTube'a aktar</button>
+      <button id="stopBtn" class="hidden">Durdur</button>
+      <details id="options" class="alt">
+        <summary>Seçenekler</summary>
+        <label>YouTube'daki listenin adı <input id="ytName"></label>
+        <label>Kimler görsün?
           <select id="ytPrivacy">
-            <option value="private">Gizli (sadece sen)</option>
-            <option value="unlisted">Liste dışı (linki olan görür)</option>
-            <option value="public">Herkese açık</option>
+            <option value="private">Sadece ben</option>
+            <option value="unlisted">Linki olan herkes</option>
+            <option value="public">Herkes</option>
           </select>
         </label>
-        <div class="row">
-          <button id="startBtn" class="primary">Aktarmayı başlat</button>
-          <button id="stopBtn" class="hidden">Durdur</button>
-        </div>
-      </div>
-      <p id="quotaInfo" class="hint"></p>
+      </details>
       <div class="progress"><div id="bar"></div></div>
-      <p id="progressText" class="hint"></p>
+      <p id="progressText" class="progresstext"></p>
       <p id="ytLink"></p>
-      <div class="row small">
-        <button id="filterAll" class="chip on">Hepsi</button>
-        <button id="filterBad" class="chip">Bulunamayanlar</button>
-        <button id="resetJob" class="chip danger">Bu aktarımı sıfırla</button>
+      <div id="problemArea" class="hidden">
+        <h3>Bulunamayan şarkılar</h3>
+        <p class="hint">YouTube'da şarkıyı bulup linkini yapıştırırsan listeye eklerim.</p>
+        <ol id="problemList"></ol>
       </div>
-      <ol id="trackList"></ol>
+      <p class="hint" id="quotaInfo"></p>
+      <button id="newJob" class="link">Başka bir liste aktar</button>
     </section>
   </main>
 
   <footer>
-    <p>Kişisel kullanım için. Şarkılar YouTube aramasıyla eşleştirilir, bazen yanlış video seçilebilir.</p>
+    <a href="#" id="openSetup">⚙️ Anahtarları değiştir</a>
   </footer>
 
+  <script src="config.js"></script>
   <script src="core.js"></script>
   <script src="app.js"></script>
 </body>
